@@ -14,6 +14,8 @@
 ## 各課題の詳細
 
 1. [x] [01. Echoサーバー](docs/01-echo-server.md)
-2. [ ] [02. マルチクライアント対応Echoサーバー](docs/02-multiclient-echo-server.md)
-3. [ ] [03. 簡易HTTPサーバー]()
+2. [x] [02. マルチクライアント対応Echoサーバー](docs/02-multiclient-echo-server.md)
+3. [x] [03. 簡易HTTPサーバー](docs/03-http-server.md)
 4. [ ] [04. チャットサーバー(ブロードキャスト)]()
+5. [ ] [05. tokioによる非同期化]()
+6. [ ] [06. 簡易プロキシサーバー]()

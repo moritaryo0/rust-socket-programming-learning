@@ -3,17 +3,39 @@ use std::net::{TcpListener, TcpStream};
 use std::thread;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
+use std::fs;
 
 fn handle_client(mut stream: TcpStream) -> std::io::Result<()> {
-    let mut buf = [0u8; 1024];
-    loop {
-        let n = stream.read(&mut buf)?;
-        if n == 0 { return Ok(()) ; }
-        let msg = String::from_utf8_lossy(&buf[..n]);
-        println!("受信しました: {}", msg);
+    let mut buf = [0u8; 1024];    
+    let n = stream.read(&mut buf)?;
+    let request = String::from_utf8_lossy(&buf[..n]);
+    println!("受信しました: {}", request);
+    
+    let request_line = request.lines().next().unwrap_or("");
+    let mut parts = request_line.split_whitespace();
+    let method = parts.next().unwrap_or("");
+    let path = parts.next().unwrap_or("");
+    
+    let (status, content_type, body) = if method != "GET" {
+        ("405 Method Not Allowed", "text/plain", "Method Not Allowed".to_string())
+    } else {
+        match path {
+            "/" => ("200 OK", "text/html", fs::read_to_string("./html/index.html").unwrap()),
+            "/about" => ("200 OK", "text/html", fs::read_to_string("./html/about.html").unwrap()),
+            _ => ("404 NOT FOUND", "text/plain", "Not Found".to_string()),
+        }
+    };
 
-        stream.write_all(&buf[..n])?;
-    }
+    let responce = format!(
+        "HTTP/1.1 {}\r\nContent-Type: {}\r\nContent-Length: {}\r\n\r\n{}",
+        status,
+        content_type,
+        body.len(),
+        body
+    );
+
+    stream.write_all(responce.as_bytes())?;
+    Ok(())
 }
 
 fn main () -> std::io::Result<()> {
